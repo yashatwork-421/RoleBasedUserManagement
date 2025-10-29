@@ -1,10 +1,12 @@
 import AOS from 'aos';
 import { Component } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, AsyncValidatorFn, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { PLATFORM_ID } from '@angular/core';
+import { AsyncHook } from 'node:async_hooks';
+import { catchError, map, of } from 'rxjs';
 
 @Component({
   selector: 'app-register',
@@ -14,22 +16,37 @@ import { PLATFORM_ID } from '@angular/core';
 })
 export class Register {
   ngOnInit(){
-   
+
     AOS.init();
   }
+
   registerForm: FormGroup;
 
   private apiUrl = 'https://68ea9e1376b3362414cbc496.mockapi.io/api/v1/users';
   constructor(private fb: FormBuilder, private http: HttpClient) {
     this.registerForm = this.fb.group({
       name: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, Validators.email],[this.emailExitsValidator()]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       role: ['', Validators.required],
       terms: [false, Validators.requiredTrue]
     });
   }
+  emailExitsValidator():AsyncValidatorFn {
+    return (control: AbstractControl) => {
+      if (!control.value) {
+        return of(null);
+      }
+      return this.http.get<any[]>(`${this.apiUrl}?email=${control.value}`).pipe(
+        map(users => {
 
+          return users.length > 0 ? { emailExists: true } : null;
+        }),
+        catchError(() => of(null)) 
+      );
+    };
+
+  }
   onSubmit() {
     if (this.registerForm.valid) {
       this.http.post(this.apiUrl, this.registerForm.value).subscribe({
