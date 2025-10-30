@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 
+/* Change the color of the small dot (center circle) */
+.mf-cursor::before{
 
-/* Custom cursor dots styling */
 
-
-/* Custom cursor dot color on hover */
+  background-color: #4dd2ff !important; /* 🔴 your color here */
+}
+/* When the cursor shows text (hovering something with data-cursor-text) */
+.mf-cursor.-text::before {
+  background-color: #5f575b !important; /* 🟢 changes when showing text */
+}

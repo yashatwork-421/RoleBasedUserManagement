@@ -2,3 +2,12 @@
 .header{
   @apply text-2xl font-bold flex justify-center items-center;
 }
+/* Change base cursor background */
+.mf-cursor {
+  mix-blend-mode:exclusion; /* optional: makes it stand out on light/dark backgrounds */
+}
+
+.mf-cursor-media-box {
+  background-color: #f7f6f6 !important; /* your custom color */
+  opacity: 1; /* transparency */
+}
